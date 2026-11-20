@@ -1,0 +1,58 @@
+pySim base: hampushellsberg-dev/pysim 3322531 (osmocom master 39c2f6f has the same bsp.py)
+pySim fix:  7bbb22e2b229d8fe67e23d40c429b33757c341da
+
+== repro at 3322531 (PYTHONPATH=<pysim export>) ==
+pySim from <pysim>/pySim
+encrypted '86' segments: [1036, 1036, 1036, 1036, 988]
+MAC-only  '88' segments: [1020, 1020, 1020, 1020, 980]
+FAIL: a segment of 1036 bytes, the limit is 1020
+exit 1
+
+== repro at 7bbb22e ==
+pySim from <pysim>/pySim
+encrypted '86' segments: [1020, 1020, 1020, 1020, 988]
+MAC-only  '88' segments: [1020, 1020, 1020, 1020, 980]
+PASS: no segment above 1020 bytes
+exit 0
+
+== tests/unittests at 3322531 (python -m unittest discover -s tests/unittests) ==
+ERROR: test_smpp_ota_tool (unittest.loader._FailedTest.test_smpp_ota_tool)
+FAIL: test_05_color (test_log.PySimLogger_Test.test_05_color)
+Ran 367 tests in 12.418s
+FAILED (failures=1, errors=1)
+
+== tests/unittests at 7bbb22e ==
+ERROR: test_smpp_ota_tool (unittest.loader._FailedTest.test_smpp_ota_tool)
+FAIL: test_05_color (test_log.PySimLogger_Test.test_05_color)
+Ran 370 tests in 12.393s
+FAILED (failures=1, errors=1)
+
+test_log (colour codes of the local terminal) and test_smpp_ota_tool (no smpplib installed) fail the same way on both.
+
+## 2026-11-20: the fix on master (4731bf7 on 8abb944, Change-Id Ie59a8fb3d6cefc079e4e065d8ab9bd9cec886513)
+
+pySim's CI jobs (contrib/jenkins.sh) in a venv built from requirements.txt plus pyshark and
+pylint (Python 3.13, asn1tools 0.166.0, pylint 4.1.4), each state exported with git archive:
+- test: python -m unittest discover -v -s tests/unittests
+  base 8abb944: 373 tests, rc 0, failing []
+  bsp 4731bf7: 376 tests, rc 0, failing []
+  joint 5bcf8a2: 385 tests, rc 0, failing []
+  pySim-trace_test.sh passes at every state.
+- pylint (the jenkins.sh line): the same five messages at master and every state
+  (personalization.py E1133 twice, pySim-smpp2sim.py E0611 three times: pylint 4.1.4 and no
+  smpp.twisted here); nothing new.
+- distcheck: pip install . and every pySim-*.py --help; pySim-smpp2sim.py --help fails at master
+  and every state (smpp.twisted extra not installed), the other four pass.
+- docs: sphinx html at master and at 5bcf8a2 (both series together), the same warnings.
+
+repro at master 8abb944:
+pySim from <pysim>/pySim
+encrypted '86' segments: [1036, 1036, 1036, 1036, 988]
+MAC-only  '88' segments: [1020, 1020, 1020, 1020, 980]
+FAIL: a segment of 1036 bytes, the limit is 1020
+
+repro at 4731bf7:
+pySim from <pysim>/pySim
+encrypted '86' segments: [1020, 1020, 1020, 1020, 988]
+MAC-only  '88' segments: [1020, 1020, 1020, 1020, 980]
+PASS: no segment above 1020 bytes

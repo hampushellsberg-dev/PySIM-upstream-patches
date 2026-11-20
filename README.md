@@ -75,6 +75,21 @@ and `test_smpp_ota_tool` (needs smpplib) fail, as they do on `f2db3ab`. Each
 of them adds a test that fails without its fix, and each folder's repro passes
 from its commit on.
 
+For osmocom Gerrit, on top of osmocom master `8abb944`, not yet in the fork
+(2026-11-20):
+
+| Commit | Subject | Folder |
+|---|---|---|
+| `0888fc0` | esim/asn1: add the SGP.22 v3.1 RSPDefinitions module as rsp_v3 (Gerrit 44007, patch set 2) | [osmocom-pysim-rsp-v3-module](osmocom-pysim-rsp-v3-module/) |
+| `f5db5a8` | esim/asn1/rsp: add the two types the SGP.32 module imports (Gerrit 44008, patch set 2) | [osmocom-pysim-rsp-operatorid](osmocom-pysim-rsp-operatorid/) |
+| `4731bf7` | esim.bsp: keep encrypted segments within 1020 bytes | [osmocom-pysim-bsp-segment-size](osmocom-pysim-bsp-segment-size/) |
+
+Patch set 2 of 44007 makes `rsp.asn1_v3` a module attribute compiled on first
+access (commit 19 has a function), and 44008 also adds `VendorSpecificExtension`,
+the second name the SGP.32 v1.3 module imports (commit 20 has the alias only).
+Each was checked with pySim's CI jobs at its own commit and with the three
+together; the folders' `validation.txt` have the runs.
+
 ## simtrace2
 
 | Commit | Subject | Folder |

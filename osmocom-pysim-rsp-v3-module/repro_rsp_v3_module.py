@@ -7,7 +7,7 @@ pySim compiles one RSPDefinitions module, the SGP.22 v2 one. None of the
 twenty-two BF-tagged request and response types SGP.22 v3.1 added -- ES10
 (sections 5.7.3, 5.7.23-5.7.29), ES9+ (5.6.6, 5.6.7), ES11 (5.8.3) and
 DeleteNotificationForDc (5.6.3) -- can be encoded or decoded with it. With the patch,
-``pySim.esim.rsp.asn1_v3()`` returns the v3.1 module, every type round-trips
+``pySim.esim.rsp.asn1_v3`` is the v3.1 module, every type round-trips
 under its tag, and the two encodings whose meaning differs between the
 versions are shown side by side. Exits 1 while any type is missing.
 
@@ -73,7 +73,8 @@ TYPES_V3 = (
 def main() -> int:
     print(f"pySim from {pySim.__file__}")
     accessor = getattr(rsp, "asn1_v3", None)
-    v3 = accessor() if accessor is not None else None
+    # patch set 1 had a function rsp.asn1_v3(), patch set 2 a module attribute (PEP 562)
+    v3 = accessor() if callable(accessor) else accessor
     print(f"pySim.esim.rsp.asn1_v3: {'present' if v3 is not None else 'absent'}\n")
     missing: list[str] = []
     for type_name, tag, value in TYPES_V3:

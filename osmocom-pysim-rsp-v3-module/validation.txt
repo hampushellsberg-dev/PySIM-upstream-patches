@@ -297,3 +297,132 @@ Code: the three OPENTYPE items are the documented replacement; the other eleven 
 comment text the PDF wrapped onto a line of its own (they carry a reference such as [57]).
 Full text: the seven differences are the OPENTYPE replacement and the transcription notes.
 Version markers per kind (17 kinds, 225 in all) occur as often in the module as in the PDF.
+
+
+== 2026-11-02: Gerrit series, round 3: b9c226a on top of c68ceb0
+   esim/asn1: add the SGP.22 v3.1 RSPDefinitions module as rsp_v3
+   (rebuilt on master 0c4d170 in the order review asked for; phase 1 of the two-phase rule)
+
+repro at c68ceb0 (before), exit 1:
+  pySim from <pysim>/pySim/__init__.py
+  pySim.esim.rsp.asn1_v3: absent
+
+    MISSING EuiccConfiguredDataRequest     (BF tag 3C)
+    MISSING EuiccConfiguredDataResponse    (BF tag 3C)
+    MISSING LoadRpmPackageRequest          (BF tag 44)
+    MISSING LoadRpmPackageResult           (BF tag 44)
+    MISSING VerifySmdsResponseRequest      (BF tag 45)
+    MISSING VerifySmdsResponseResponse     (BF tag 45)
+    MISSING CheckEventRequest              (BF tag 46)
+    MISSING CheckEventResponse             (BF tag 46)
+    MISSING AlertData                      (BF tag 4A)
+    MISSING VerifyDeviceChangeRequest      (BF tag 4B)
+    MISSING VerifyDeviceChangeResponse     (BF tag 4B)
+    MISSING ConfirmDeviceChangeRequest     (BF tag 4C)
+    MISSING ConfirmDeviceChangeResponse    (BF tag 4C)
+    MISSING PrepareDeviceChangeRequest     (BF tag 4D)
+    MISSING PrepareDeviceChangeResponse    (BF tag 4D)
+    MISSING VerifySmdpResponseRequest      (BF tag 60)
+    MISSING VerifySmdpResponseResponse     (BF tag 60)
+    MISSING CheckProgressRequest           (BF tag 61)
+    MISSING CheckProgressResponse          (BF tag 61)
+    MISSING VerifyProfileRecoveryRequest   (BF tag 62)
+    MISSING VerifyProfileRecoveryResponse  (BF tag 62)
+    MISSING DeleteNotificationForDc        (BF tag 63)
+
+  FAIL: 22 of 22 BF-tagged SGP.22 v3.1 types unavailable.
+
+repro at b9c226a, exit 0:
+  pySim from <pysim>/pySim/__init__.py
+  pySim.esim.rsp.asn1_v3: present
+
+    OK      EuiccConfiguredDataRequest     BF3C   3 bytes
+    OK      EuiccConfiguredDataResponse    BF3C  21 bytes
+    OK      LoadRpmPackageRequest          BF44 100 bytes
+    OK      LoadRpmPackageResult           BF44  18 bytes
+    OK      VerifySmdsResponseRequest      BF45  84 bytes
+    OK      VerifySmdsResponseResponse     BF45   5 bytes
+    OK      CheckEventRequest              BF46  39 bytes
+    OK      CheckEventResponse             BF46   8 bytes
+    OK      AlertData                      BF4A   7 bytes
+    OK      VerifyDeviceChangeRequest      BF4B 122 bytes
+    OK      VerifyDeviceChangeResponse     BF4B   6 bytes
+    OK      ConfirmDeviceChangeRequest     BF4C  31 bytes
+    OK      ConfirmDeviceChangeResponse    BF4C   6 bytes
+    OK      PrepareDeviceChangeRequest     BF4D  85 bytes
+    OK      PrepareDeviceChangeResponse    BF4D  18 bytes
+    OK      VerifySmdpResponseRequest      BF60  90 bytes
+    OK      VerifySmdpResponseResponse     BF60   5 bytes
+    OK      CheckProgressRequest           BF61   7 bytes
+    OK      CheckProgressResponse          BF61   8 bytes
+    OK      VerifyProfileRecoveryRequest   BF62  85 bytes
+    OK      VerifyProfileRecoveryResponse  BF62   5 bytes
+    OK      DeleteNotificationForDc        BF63 108 bytes
+
+  Same bytes, different meaning per version:
+    DeviceCapabilities 30058803020000: v2 {'rspRpmSupportedVersion': b'\x02\x00\x00'} / v3.1 {'nrEpcSupportedRelease': b'\x02\x00\x00'}
+    ProfileInstallationResultData without smdpOid: v2 decodes / v3.1 MissingMandatoryFieldError
+
+  PASS: all 22 BF-tagged SGP.22 v3.1 types encode and decode.
+
+tests/unittests at b9c226a (pySim CI invocation, file by file):
+  [b9c226a] compileall: OK
+  [b9c226a] OK   test_apdu.py                             Ran 6 tests in 0.000s OK
+  [b9c226a] OK   test_bip_relay.py                        Ran 18 tests in 0.029s OK
+  [b9c226a] OK   test_card_key_provider.py                Ran 4 tests in 0.003s OK
+  [b9c226a] OK   test_cat.py                              Ran 11 tests in 0.000s OK
+  [b9c226a] OK   test_configurable_parameters.py          Ran 41 tests in 11.696s OK
+  [b9c226a] OK   test_decode_select_resp.py               Ran 2 tests in 0.001s OK
+  [b9c226a] OK   test_esim.py                             Ran 2 tests in 0.001s OK
+  [b9c226a] OK   test_esim_bsp.py                         Ran 4 tests in 0.005s OK
+  [b9c226a] OK   test_esim_rsp.py                         Ran 6 tests in 0.428s OK
+  [b9c226a] OK   test_esim_saip.py                        Ran 15 tests in 0.091s OK
+  [b9c226a] OK   test_euicc.py                            Ran 5 tests in 0.000s OK
+  [b9c226a] OK   test_files.py                            Ran 12 tests in 0.018s OK
+  [b9c226a] OK   test_fs_coverage.py                      Ran 1 test in 0.593s <sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+  [b9c226a] OK   test_globalplatform.py                   Ran 107 tests in 0.026s OK
+  [b9c226a] OK   test_javacard.py                         Ran 1 test in 0.000s OK
+  [b9c226a] FAIL test_log.py                              Ran 6 tests in 0.004s FAILED (failures=1)
+  [b9c226a] OK   test_ota.py                              Ran 38 tests in 0.007s OK
+  [b9c226a] OK   test_param_src.py                        Ran 1 test in 0.001s OK
+  [b9c226a] FAIL test_smpp_ota_tool.py                    Ran 1 test in 0.000s FAILED (errors=1)
+  [b9c226a] OK   test_sms.py                              Ran 23 tests in 0.002s OK
+  [b9c226a] OK   test_tlvs.py                             Ran 3 tests in 0.003s OK
+  [b9c226a] OK   test_transport.py                        Ran 23 tests in 0.002s OK
+  [b9c226a] OK   test_utils.py                            Ran 34 tests in 0.001s OK
+  [b9c226a] files failing: 2
+  (at c68ceb0 and at master 0c4d170: the same two files fail, for the same environment reasons:
+   test_log test_05_color sees the venv's colour codes, test_smpp_ota_tool lacks smpplib)
+
+CI pylint call (contrib/jenkins.sh) at b9c226a: clean
+
+## 2026-11-20: 44007 patch set 2 (0888fc0 on master 8abb944)
+
+pySim's CI jobs (contrib/jenkins.sh) in a venv built from requirements.txt plus pyshark and
+pylint (Python 3.13, asn1tools 0.166.0, pylint 4.1.4), each state exported with git archive:
+- test: python -m unittest discover -v -s tests/unittests
+  base 8abb944: 373 tests, rc 0, failing []
+  44007 0888fc0: 379 tests, rc 0, failing []
+  44008 f5db5a8: 382 tests, rc 0, failing []
+  joint 5bcf8a2: 385 tests, rc 0, failing []
+  pySim-trace_test.sh passes at every state.
+- pylint (the jenkins.sh line): the same five messages at master and every state
+  (personalization.py E1133 twice, pySim-smpp2sim.py E0611 three times: pylint 4.1.4 and no
+  smpp.twisted here); nothing new.
+- distcheck: pip install . and every pySim-*.py --help; pySim-smpp2sim.py --help fails at master
+  and every state (smpp.twisted extra not installed), the other four pass.
+- docs: sphinx html at master and at 5bcf8a2 (both series together), the same warnings.
+
+repro at master 8abb944:
+  MISSING DeleteNotificationForDc        (BF tag 63)
+
+FAIL: 22 of 22 BF-tagged SGP.22 v3.1 types unavailable.
+
+repro at 0888fc0:
+  ProfileInstallationResultData without smdpOid: v2 decodes / v3.1 MissingMandatoryFieldError
+
+PASS: all 22 BF-tagged SGP.22 v3.1 types encode and decode.
+
+installed package at 0888fc0 (pip install --target, imported outside the tree):
+<install>/pySim/esim/rsp.py
+asn1_v3 381
