@@ -6,7 +6,7 @@ top of the upstream branch, in an order that applies and tests cleanly:
 
 | Project | Fork, branch | On top of | Commits | Tip |
 |---|---|---|---|---|
-| pySim | [hampushellsberg-dev/pysim](https://github.com/hampushellsberg-dev/pysim), `master` | osmocom/pysim `master` at `9aa8934` | 24 | `3322531` |
+| pySim | [hampushellsberg-dev/pysim](https://github.com/hampushellsberg-dev/pysim), `master` | osmocom/pysim `master` at `9aa8934` | 25 | `8b5cde6` |
 | simtrace2 | [hampushellsberg-dev/simtrace2](https://github.com/hampushellsberg-dev/simtrace2), `master` | osmocom/simtrace2 `master` at `9467005` | 1 | `697db3b` |
 | asn1tools | [hampushellsberg-dev/asn1tools-loop-fix](https://github.com/hampushellsberg-dev/asn1tools-loop-fix), `master` | osmocom/asn1tools `master` at `44277cd` | 2 | `c204026` |
 | asn1tools | same fork, `fix-unbounded-loops` | eerimoq/asn1tools 0.167.0 at `7b72219` | 1 | `1d0c56f` |
@@ -53,6 +53,7 @@ fix before the optimised body encoding).
 | 22 | `7723a45` | esim.saip: split a fillFileOffset beyond the range of UInt16 | [osmocom-pysim-saip-optimised-body-encoding](osmocom-pysim-saip-optimised-body-encoding/) |
 | 23 | `1460a87` | esim.saip: keep keyAccess and keyCounterValue of security domain keys | [osmocom-pysim-saip-sd-key-access-counter](osmocom-pysim-saip-sd-key-access-counter/) |
 | 24 | `3322531` | esim.saip: fix decoding of rfu PEs with an empty body | [osmocom-pysim-saip-empty-pe-body](osmocom-pysim-saip-empty-pe-body/) |
+| 25 | `8b5cde6` | esim.saip: select a DF created by a GFM PE | [osmocom-pysim-saip-gfm-df-select](osmocom-pysim-saip-gfm-df-select/) |
 
 Commit 10 has no folder of its own. `SmspTpScAddr` in
 `pySim/esim/saip/personalization.py` has read EF.SMSP as a single record
@@ -83,6 +84,7 @@ For osmocom Gerrit, on top of osmocom master `8abb944`, not yet in the fork
 | `0888fc0` | esim/asn1: add the SGP.22 v3.1 RSPDefinitions module as rsp_v3 (Gerrit 44007, patch set 2) | [osmocom-pysim-rsp-v3-module](osmocom-pysim-rsp-v3-module/) |
 | `f5db5a8` | esim/asn1/rsp: add the two types the SGP.32 module imports (Gerrit 44008, patch set 2) | [osmocom-pysim-rsp-operatorid](osmocom-pysim-rsp-operatorid/) |
 | `4731bf7` | esim.bsp: keep encrypted segments within 1020 bytes | [osmocom-pysim-bsp-segment-size](osmocom-pysim-bsp-segment-size/) |
+| `5d40846` | esim.saip: select a DF created by a GFM PE (on master `cc5d16a`, 2026-12-01; commit 25 of the fork) | [osmocom-pysim-saip-gfm-df-select](osmocom-pysim-saip-gfm-df-select/) |
 
 Patch set 2 of 44007 makes `rsp.asn1_v3` a module attribute compiled on first
 access (commit 19 has a function), and 44008 also adds `VendorSpecificExtension`,

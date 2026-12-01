@@ -1,0 +1,48 @@
+Repro (repro_saip_gfm_df_select.py), run from each pySim tree:
+== 3322531
+<pysim>/pySim/__init__.py
+files:    ['3F00/5F01', '3F00/6F01', '3F00/7F2F', '3F00/7F2F/6F02']
+expected: ['3F00/7F2F', '3F00/7F2F/5F01', '3F00/7F2F/5F01/6F01', '3F00/7F2F/6F02']
+FAIL: files after a created DF are not in it
+== 8b5cde6
+<pysim>/pySim/__init__.py
+files:    ['3F00/7F2F', '3F00/7F2F/5F01', '3F00/7F2F/5F01/6F01', '3F00/7F2F/6F02']
+expected: ['3F00/7F2F', '3F00/7F2F/5F01', '3F00/7F2F/5F01/6F01', '3F00/7F2F/6F02']
+PASS
+
+ADF after a DF, no filePath between, then filePath to the ADF (adf_case.py):
+== 3322531
+['3F00/5031', '3F00/7F2F', '3F00/7F5F', '3F00/7F5F/5032']
+== 8b5cde6
+['3F00/7F2F', '3F00/7F5F', '3F00/7F5F/5031', '3F00/7F5F/5032']
+
+tests/unittests (python -m unittest discover -s tests/unittests):
+== 3322531
+Ran 367 tests in 11.309s
+FAILED (failures=1, errors=1)
+ERROR: test_smpp_ota_tool (unittest.loader._FailedTest.test_smpp_ota_tool)
+FAIL: test_05_color (test_log.PySimLogger_Test.test_05_color)
+== 8b5cde6
+Ran 368 tests in 11.388s
+FAILED (failures=1, errors=1)
+ERROR: test_smpp_ota_tool (unittest.loader._FailedTest.test_smpp_ota_tool)
+FAIL: test_05_color (test_log.PySimLogger_Test.test_05_color)
+pylint --errors-only as contrib/jenkins.sh: clean at both
+
+GFM file placement, 116 UPPs under smdpp-data/upp/ and 20 further profiles: unchanged except the two
+PEs of the reference profile (and of the profile it was taken from) that create a DF and its EFs
+without a filePath between.
+
+YggdraSIM, 8b5cde6 on PYTHONPATH, every test file that reaches pySim (580), one process each:
+579 pass; tests/test_saip_filesystem_mutation.py failed on a materializer that wrote the parent
+filePath once per DF (fixed in YggdraSIM, then green on 3322531 and 8b5cde6). Repo .venv, 55
+direct importers: 54 pass, test_saip_versions fails the same on 3322531 (no 'mcp' module there).
+
+On osmocom master cc5d16a (Gerrit change, commit 5d40846, same pySim hunks as 8b5cde6), in a venv
+with pyosmocom 0.0.13 as setup.py asks:
+- tests/unittests: 421 tests OK on cc5d16a, 422 OK on 5d40846.
+- test_gfm_created_df_is_selected run against cc5d16a: FAIL, lists differ
+  ['3F00/5F01', '3F00/6F01', '3F00/7F2F', '3F00/7F2F/6F02'] != the expected nesting.
+- pylint --errors-only as contrib/jenkins.sh: the same output on both (smpp.twisted is not
+  installed in that venv, so pySim-smpp2sim.py reports E0611 at both).
+- tests/pySim-trace_test/pySim-trace_test.sh: "trace parsed without problems".
